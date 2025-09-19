@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Inventory & Sales Assistant</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        pre {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            border: 1px solid #e0e6e8;
+        }
+
+        .placeholder-text {
+            color: #95a5a6;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>AI Inventory & Sales Assistant</h1>
+        <p class="subtitle">Masukan kebutuhanmu, misalnya: "Buat fungsi Python untuk menghitung stok berdasarkan
+            kategori"</p>
+
+        <div class="input-group">
+            <textarea id="prompt" placeholder="Ketik permintaan di sini..."></textarea>
+        </div>
+
+        <div class="button-group">
+            <button onclick="generate()">Generate Code</button>
+        </div>
+
+        <h2>Hasil:</h2>
+        <pre id="result" class="placeholder-text">Hasil akan muncul di sini setelah Anda mengklik 'Generate Code'.</pre>
+    </div>
+
+    <script>
+        async function generate() {
+            const prompt = document.getElementById("prompt").value;
+            const resultElement = document.getElementById("result");
+
+            resultElement.innerText = "⏳ Sedang memproses...";
+            resultElement.classList.remove("placeholder-text");
+
+            try {
+                const res = await fetch("/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ prompt })
+                });
+
+                if (!res.ok) {
+                    throw new Error(`Error: ${res.statusText}`);
+                }
+
+                const data = await res.json();
+                resultElement.innerText = data.code || data.error;
+
+            } catch (error) {
+                resultElement.innerText = `Terjadi kesalahan: ${error.message}`;
+                resultElement.classList.add("placeholder-text");
+            }
+        }
+    </script>
+</body>
+
+</html>
